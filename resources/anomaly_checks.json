@@ -1,0 +1,237 @@
+[
+  {
+    "id": "rule_01_company_id",
+    "sql": "SELECT * FROM company_data WHERE Company_ID IS NULL OR trim(Company_ID) = '' OR UPPER(Company_ID) !~ '^CD[0-9]{5}$';",
+    "description_template": "Company_ID must match expected pattern (CD#####); found {Company_ID}"
+  },
+  {
+    "id": "rule_02_company_name",
+    "sql": "SELECT * FROM company_data WHERE Company_Name IS NULL OR trim(Company_Name) = '';",
+    "description_template": "Company_Name must be present; found {Company_Name}"
+  },
+  {
+    "id": "rule_03_country",
+    "sql": "SELECT * FROM company_data WHERE Country IS NULL OR trim(Country) = '';",
+    "description_template": "Country must be present; found {Country}"
+  },
+  {
+    "id": "rule_04_registered_on",
+    "sql": "SELECT * FROM company_data WHERE Registered_On IS NULL OR trim(Registered_On) = '' OR Registered_On !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' OR (Registered_On ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND Registered_On::date > current_date);",
+    "description_template": "Registered_On must be a valid past date (YYYY-MM-DD); found {Registered_On}"
+  },
+  {
+    "id": "rule_05_sector",
+    "sql": "SELECT * FROM company_data WHERE Sector IS NULL OR trim(Sector) = '' OR Sector ~ '^[0-9]+$';",
+    "description_template": "Sector must be a valid text category; found {Sector}"
+  },
+  {
+    "id": "rule_06_ownership_type",
+    "sql": "SELECT * FROM company_data WHERE Ownership_Type IS NULL OR trim(Ownership_Type) = '' OR lower(trim(Ownership_Type)) NOT IN ('public','private','government','other','unknown');",
+    "description_template": "Ownership_Type must be public/private/government/other/unknown; found {Ownership_Type}"
+  },
+  {
+    "id": "rule_07_phone_number",
+    "sql": "SELECT * FROM company_data WHERE Phone_Number IS NULL OR trim(Phone_Number) = '' OR Phone_Number ~ '[A-Za-z]' OR ( Country ILIKE 'India' AND NOT ( Phone_Number ~ '^(?:\\\\+91[- ]?)?[0-9]{10}$' ) ) OR ( Country ILIKE 'United States' AND NOT ( Phone_Number ~ '^(?:\\\\+1[- ]?)?[0-9]{10}$' ) ) OR ( Country ILIKE 'Netherlands' AND NOT ( Phone_Number ~ '^(?:\\\\+31[- ]?)?[0-9]{9}$' ) ) OR ( Country ILIKE 'France' AND NOT ( Phone_Number ~ '^(?:\\\\+33[- ]?)?[0-9]{9,10}$' ) ) OR ( Country ILIKE 'Singapore' AND NOT ( Phone_Number ~ '^(?:\\\\+65[- ]?)?[0-9]{8}$' ) );",
+    "description_template": "Phone_Number must be valid per country rules; found {Phone_Number}"
+  },
+  {
+    "id": "rule_08_email",
+    "sql": "SELECT * FROM company_data WHERE Email IS NULL OR trim(Email) = '' OR Email !~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}$';",
+    "description_template": "Email must be valid; found {Email}"
+  },
+  {
+    "id": "rule_09_employees",
+    "sql": "SELECT * FROM company_data WHERE Employees IS NULL OR trim(Employees) = '' OR Employees !~ '^[0-9]+$' OR (Employees ~ '^[0-9]+$' AND (Employees::bigint < 0 OR Employees::bigint > 10000000));",
+    "description_template": "Employees must be an integer between 0 and 10,000,000; found {Employees}"
+  },
+  {
+    "id": "rule_10_revenue_quarterly",
+    "sql": "SELECT * FROM company_data WHERE Revenue_Quarterly_MillionUSD IS NULL OR trim(Revenue_Quarterly_MillionUSD) = '' OR Revenue_Quarterly_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Revenue_Quarterly_MillionUSD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Revenue_Quarterly_MillionUSD::numeric < -1000000 OR Revenue_Quarterly_MillionUSD::numeric > 1000000000));",
+    "description_template": "Revenue_Quarterly_MillionUSD must be numeric in allowed range; found {Revenue_Quarterly_MillionUSD}"
+  },
+  {
+    "id": "rule_11_revenue_yearly",
+    "sql": "SELECT * FROM company_data WHERE Revenue_Yearly_MillionUSD IS NULL OR trim(Revenue_Yearly_MillionUSD) = '' OR Revenue_Yearly_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Revenue_Yearly_MillionUSD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Revenue_Yearly_MillionUSD::numeric < -1000000 OR Revenue_Yearly_MillionUSD::numeric > 5000000000));",
+    "description_template": "Revenue_Yearly_MillionUSD must be numeric in allowed range; found {Revenue_Yearly_MillionUSD}"
+  },
+  {
+    "id": "rule_12_profit_loss",
+    "sql": "SELECT * FROM company_data WHERE Profit_or_Loss_MillionUSD IS NULL OR trim(Profit_or_Loss_MillionUSD) = '' OR Profit_or_Loss_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Profit_or_Loss_MillionUSD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND abs(Profit_or_Loss_MillionUSD::numeric) > 1000000000);",
+    "description_template": "Profit_or_Loss_MillionUSD must be numeric and reasonable; found {Profit_or_Loss_MillionUSD}"
+  },
+  {
+    "id": "rule_13_assets",
+    "sql": "SELECT * FROM company_data WHERE Assets_MillionUSD IS NULL OR trim(Assets_MillionUSD) = '' OR Assets_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Assets_MillionUSD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Assets_MillionUSD::numeric < 0);",
+    "description_template": "Assets_MillionUSD must be numeric and >= 0; found {Assets_MillionUSD}"
+  },
+  {
+    "id": "rule_14_liabilities",
+    "sql": "SELECT * FROM company_data WHERE Liabilities_MillionUSD IS NULL OR trim(Liabilities_MillionUSD) = '' OR Liabilities_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Liabilities_MillionUSD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Liabilities_MillionUSD::numeric < 0);",
+    "description_template": "Liabilities_MillionUSD must be numeric and >= 0; found {Liabilities_MillionUSD}"
+  },
+  {
+    "id": "rule_15_market_cap",
+    "sql": "SELECT * FROM company_data WHERE Market_Cap_MillionUSD IS NULL OR trim(Market_Cap_MillionUSD) = '' OR Market_Cap_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Market_Cap_MillionUSD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Market_Cap_MillionUSD::numeric < 0);",
+    "description_template": "Market_Cap_MillionUSD must be numeric and >= 0; found {Market_Cap_MillionUSD}"
+  },
+  {
+    "id": "rule_16_debt",
+    "sql": "SELECT * FROM company_data WHERE Debt_MillionUSD IS NULL OR trim(Debt_MillionUSD) = '' OR Debt_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Debt_MillionUSD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Debt_MillionUSD::numeric < -1000000000);",
+    "description_template": "Debt_MillionUSD must be numeric; found {Debt_MillionUSD}"
+  },
+  {
+    "id": "rule_17_rnd_expense",
+    "sql": "SELECT * FROM company_data WHERE RnD_Expense_MillionUSD IS NULL OR trim(RnD_Expense_MillionUSD) = '' OR RnD_Expense_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (RnD_Expense_MillionUSD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND RnD_Expense_MillionUSD::numeric < 0);",
+    "description_template": "RnD_Expense_MillionUSD must be numeric and >= 0; found {RnD_Expense_MillionUSD}"
+  },
+  {
+    "id": "rule_18_ebitda",
+    "sql": "SELECT * FROM company_data WHERE EBITDA_MillionUSD IS NULL OR trim(EBITDA_MillionUSD) = '' OR EBITDA_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$';",
+    "description_template": "EBITDA_MillionUSD must be numeric; found {EBITDA_MillionUSD}"
+  },
+  {
+    "id": "rule_19_esg_environmental",
+    "sql": "SELECT * FROM company_data WHERE ESG_Environmental_Score IS NULL OR trim(ESG_Environmental_Score) = '' OR ESG_Environmental_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (ESG_Environmental_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (ESG_Environmental_Score::numeric < 0 OR ESG_Environmental_Score::numeric > 100));",
+    "description_template": "ESG_Environmental_Score must be between 0 and 100; found {ESG_Environmental_Score}"
+  },
+  {
+    "id": "rule_20_esg_social",
+    "sql": "SELECT * FROM company_data WHERE ESG_Social_Score IS NULL OR trim(ESG_Social_Score) = '' OR ESG_Social_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (ESG_Social_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (ESG_Social_Score::numeric < 0 OR ESG_Social_Score::numeric > 100));",
+    "description_template": "ESG_Social_Score must be between 0 and 100; found {ESG_Social_Score}"
+  },
+  {
+    "id": "rule_21_esg_governance",
+    "sql": "SELECT * FROM company_data WHERE ESG_Governance_Score IS NULL OR trim(ESG_Governance_Score) = '' OR ESG_Governance_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (ESG_Governance_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (ESG_Governance_Score::numeric < 0 OR ESG_Governance_Score::numeric > 100));",
+    "description_template": "ESG_Governance_Score must be between 0 and 100; found {ESG_Governance_Score}"
+  },
+  {
+    "id": "rule_22_carbon_emissions",
+    "sql": "SELECT * FROM company_data WHERE Carbon_Emissions_tCO2e IS NULL OR trim(Carbon_Emissions_tCO2e) = '' OR Carbon_Emissions_tCO2e !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Carbon_Emissions_tCO2e ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Carbon_Emissions_tCO2e::numeric < 0);",
+    "description_template": "Carbon_Emissions_tCO2e must be numeric and >= 0; found {Carbon_Emissions_tCO2e}"
+  },
+  {
+    "id": "rule_23_water_usage",
+    "sql": "SELECT * FROM company_data WHERE Water_Usage_m3 IS NULL OR trim(Water_Usage_m3) = '' OR Water_Usage_m3 !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Water_Usage_m3 ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Water_Usage_m3::numeric < 0);",
+    "description_template": "Water_Usage_m3 must be numeric and >= 0; found {Water_Usage_m3}"
+  },
+  {
+    "id": "rule_24_waste_generated",
+    "sql": "SELECT * FROM company_data WHERE Waste_Generated_tons IS NULL OR trim(Waste_Generated_tons) = '' OR Waste_Generated_tons !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Waste_Generated_tons ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Waste_Generated_tons::numeric < 0);",
+    "description_template": "Waste_Generated_tons must be numeric and >= 0; found {Waste_Generated_tons}"
+  },
+  {
+    "id": "rule_25_renewable_energy",
+    "sql": "SELECT * FROM company_data WHERE Renewable_Energy_pct IS NULL OR trim(Renewable_Energy_pct) = '' OR Renewable_Energy_pct !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Renewable_Energy_pct ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Renewable_Energy_pct::numeric < 0 OR Renewable_Energy_pct::numeric > 100));",
+    "description_template": "Renewable_Energy_pct must be between 0 and 100; found {Renewable_Energy_pct}"
+  },
+  {
+    "id": "rule_26_employee_satisfaction",
+    "sql": "SELECT * FROM company_data WHERE Employee_Satisfaction IS NULL OR trim(Employee_Satisfaction) = '' OR Employee_Satisfaction !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Employee_Satisfaction ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Employee_Satisfaction::numeric < 0 OR Employee_Satisfaction::numeric > 100));",
+    "description_template": "Employee_Satisfaction must be between 0 and 100; found {Employee_Satisfaction}"
+  },
+  {
+    "id": "rule_27_diversity_index",
+    "sql": "SELECT * FROM company_data WHERE Diversity_Index IS NULL OR trim(Diversity_Index) = '' OR Diversity_Index !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Diversity_Index ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Diversity_Index::numeric < 0 OR Diversity_Index::numeric > 100));",
+    "description_template": "Diversity_Index must be between 0 and 100; found {Diversity_Index}"
+  },
+  {
+    "id": "rule_28_data_privacy_score",
+    "sql": "SELECT * FROM company_data WHERE Data_Privacy_Score IS NULL OR trim(Data_Privacy_Score) = '' OR Data_Privacy_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Data_Privacy_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Data_Privacy_Score::numeric < 0 OR Data_Privacy_Score::numeric > 100));",
+    "description_template": "Data_Privacy_Score must be between 0 and 100; found {Data_Privacy_Score}"
+  },
+  {
+    "id": "rule_29_innovation_score",
+    "sql": "SELECT * FROM company_data WHERE Innovation_Score IS NULL OR trim(Innovation_Score) = '' OR Innovation_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Innovation_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Innovation_Score::numeric < 0 OR Innovation_Score::numeric > 100));",
+    "description_template": "Innovation_Score must be between 0 and 100; found {Innovation_Score}"
+  },
+  {
+    "id": "rule_30_board_independence",
+    "sql": "SELECT * FROM company_data WHERE Board_Independence_Score IS NULL OR trim(Board_Independence_Score) = '' OR Board_Independence_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Board_Independence_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Board_Independence_Score::numeric < 0 OR Board_Independence_Score::numeric > 100));",
+    "description_template": "Board_Independence_Score must be between 0 and 100; found {Board_Independence_Score}"
+  },
+  {
+    "id": "rule_31_audit_quality",
+    "sql": "SELECT * FROM company_data WHERE Audit_Quality_Score IS NULL OR trim(Audit_Quality_Score) = '' OR Audit_Quality_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Audit_Quality_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Audit_Quality_Score::numeric < 0 OR Audit_Quality_Score::numeric > 100));",
+    "description_template": "Audit_Quality_Score must be between 0 and 100; found {Audit_Quality_Score}"
+  },
+  {
+    "id": "rule_32_corruption_cases",
+    "sql": "SELECT * FROM company_data WHERE Corruption_Cases IS NULL OR trim(Corruption_Cases) = '' OR Corruption_Cases !~ '^[0-9]+$' OR (Corruption_Cases ~ '^[0-9]+$' AND Corruption_Cases::int < 0);",
+    "description_template": "Corruption_Cases must be a non-negative integer; found {Corruption_Cases}"
+  },
+  {
+    "id": "rule_33_whistleblower_cases",
+    "sql": "SELECT * FROM company_data WHERE Whistleblower_Cases IS NULL OR trim(Whistleblower_Cases) = '' OR Whistleblower_Cases !~ '^[0-9]+$' OR (Whistleblower_Cases ~ '^[0-9]+$' AND Whistleblower_Cases::int < 0);",
+    "description_template": "Whistleblower_Cases must be a non-negative integer; found {Whistleblower_Cases}"
+  },
+  {
+    "id": "rule_34_supplychain_audits",
+    "sql": "SELECT * FROM company_data WHERE SupplyChain_Audits IS NULL OR trim(SupplyChain_Audits) = '' OR SupplyChain_Audits !~ '^[0-9]+$' OR (SupplyChain_Audits ~ '^[0-9]+$' AND SupplyChain_Audits::int < 0);",
+    "description_template": "SupplyChain_Audits must be a non-negative integer; found {SupplyChain_Audits}"
+  },
+  {
+    "id": "rule_35_lobbying_expenses",
+    "sql": "SELECT * FROM company_data WHERE Lobbying_Expenses_USD IS NULL OR trim(Lobbying_Expenses_USD) = '' OR Lobbying_Expenses_USD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Lobbying_Expenses_USD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Lobbying_Expenses_USD::numeric < 0);",
+    "description_template": "Lobbying_Expenses_USD must be numeric and >= 0; found {Lobbying_Expenses_USD}"
+  },
+  {
+    "id": "rule_36_philanthropy",
+    "sql": "SELECT * FROM company_data WHERE Philanthropy_USD IS NULL OR trim(Philanthropy_USD) = '' OR Philanthropy_USD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Philanthropy_USD ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND Philanthropy_USD::numeric < 0);",
+    "description_template": "Philanthropy_USD must be numeric and >= 0; found {Philanthropy_USD}"
+  },
+  {
+    "id": "rule_37_tax_compliance",
+    "sql": "SELECT * FROM company_data WHERE Tax_Compliance_Status IS NULL OR trim(Tax_Compliance_Status) = '' OR lower(trim(Tax_Compliance_Status)) NOT IN ('compliant','non-compliant','unknown');",
+    "description_template": "Tax_Compliance_Status must be compliant/non-compliant/unknown; found {Tax_Compliance_Status}"
+  },
+  {
+    "id": "rule_38_severity_level",
+    "sql": "SELECT * FROM company_data WHERE Severity_Level IS NULL OR trim(Severity_Level) = '' OR lower(trim(Severity_Level)) NOT IN ('low','medium','high','critical','unknown');",
+    "description_template": "Severity_Level must be low/medium/high/critical/unknown; found {Severity_Level}"
+  },
+  {
+    "id": "rule_39_age_level",
+    "sql": "WITH derived AS ( SELECT Company_ID, Company_Name, Registered_On, Age_Level, CASE WHEN Registered_On ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN date_part('year', age(current_date, Registered_On::date))::int ELSE NULL END AS years FROM company_data ) SELECT Company_ID, Company_Name, Age_Level, Registered_On FROM derived WHERE years IS NOT NULL AND NOT ( (years < 10 AND (lower(Age_Level) LIKE '%below%' OR Age_Level ILIKE '%<10%' OR Age_Level ILIKE '%0-9%' OR Age_Level ILIKE '%below 10%')) OR (years BETWEEN 10 AND 20 AND (Age_Level ILIKE '%10%' AND Age_Level ILIKE '%20%')) OR (years BETWEEN 21 AND 50 AND (Age_Level ILIKE '%20%' OR Age_Level ILIKE '%21%' OR Age_Level ILIKE '%50%')) OR (years > 50 AND (Age_Level ILIKE '%50%' OR lower(Age_Level) LIKE '%above%')) );",
+    "description_template": "Age_Level mismatch with Registered_On derived years; found {Age_Level}"
+  },
+  {
+    "id": "rule_40_cybersecurity_score",
+    "sql": "SELECT * FROM company_data WHERE Cybersecurity_Score IS NULL OR trim(Cybersecurity_Score) = '' OR Cybersecurity_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Cybersecurity_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Cybersecurity_Score::numeric < 0 OR Cybersecurity_Score::numeric > 100));",
+    "description_template": "Cybersecurity_Score must be between 0 and 100; found {Cybersecurity_Score}"
+  },
+  {
+    "id": "rule_41_ai_adoption_index",
+    "sql": "SELECT * FROM company_data WHERE AI_Adoption_Index IS NULL OR trim(AI_Adoption_Index) = '' OR AI_Adoption_Index !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (AI_Adoption_Index ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (AI_Adoption_Index::numeric < 0 OR AI_Adoption_Index::numeric > 10));",
+    "description_template": "AI_Adoption_Index must be between 0 and 10; found {AI_Adoption_Index}"
+  },
+  {
+    "id": "rule_42_green_bond",
+    "sql": "SELECT * FROM company_data WHERE Green_Bond_Issuance_MillionUSD IS NOT NULL AND trim(Green_Bond_Issuance_MillionUSD) <> '' AND Green_Bond_Issuance_MillionUSD !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$';",
+    "description_template": "Green_Bond_Issuance_MillionUSD must be numeric if present; found {Green_Bond_Issuance_MillionUSD}"
+  },
+  {
+    "id": "rule_43_supplychain_emissions",
+    "sql": "SELECT * FROM company_data WHERE SupplyChain_Emissions_tCO2e IS NULL OR trim(SupplyChain_Emissions_tCO2e) = '' OR SupplyChain_Emissions_tCO2e !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (SupplyChain_Emissions_tCO2e ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND SupplyChain_Emissions_tCO2e::numeric < 0);",
+    "description_template": "SupplyChain_Emissions_tCO2e must be numeric and >= 0; found {SupplyChain_Emissions_tCO2e}"
+  },
+  {
+    "id": "rule_44_climate_risk_score",
+    "sql": "SELECT * FROM company_data WHERE Climate_Risk_Score IS NULL OR trim(Climate_Risk_Score) = '' OR Climate_Risk_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Climate_Risk_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Climate_Risk_Score::numeric < 0 OR Climate_Risk_Score::numeric > 5));",
+    "description_template": "Climate_Risk_Score must be between 0 and 5; found {Climate_Risk_Score}"
+  },
+  {
+    "id": "rule_45_digital_transformation",
+    "sql": "SELECT * FROM company_data WHERE Digital_Transformation_Score IS NULL OR trim(Digital_Transformation_Score) = '' OR Digital_Transformation_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Digital_Transformation_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Digital_Transformation_Score::numeric < 0 OR Digital_Transformation_Score::numeric > 100));",
+    "description_template": "Digital_Transformation_Score must be between 0 and 100; found {Digital_Transformation_Score}"
+  },
+  {
+    "id": "rule_46_ethical_compliance",
+    "sql": "SELECT * FROM company_data WHERE Ethical_Compliance_Score IS NULL OR trim(Ethical_Compliance_Score) = '' OR Ethical_Compliance_Score !~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' OR (Ethical_Compliance_Score ~ '^[+-]?[0-9]+(\\\\.[0-9]+)?$' AND (Ethical_Compliance_Score::numeric < 0 OR Ethical_Compliance_Score::numeric > 100));",
+    "description_template": "Ethical_Compliance_Score must be between 0 and 100; found {Ethical_Compliance_Score}"
+  },
+  {
+    "id": "rule_47_as_on",
+    "sql": "SELECT * FROM company_data WHERE As_On IS NULL OR trim(As_On) = '' OR As_On !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' OR (As_On ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND As_On::date > current_date);",
+    "description_template": "As_On must be a valid past date (YYYY-MM-DD); found {As_On}"
+  }
+]

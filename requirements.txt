@@ -1,0 +1,46 @@
+# ---------------------------------------
+# Enterprise Data Quality (EDQ) Automation System
+# ---------------------------------------
+# Core Environment: Python 3.10+ | PostgreSQL 14+ | Power BI Desktop
+# UI Framework: PyQt5
+# Database: PostgreSQL (psycopg2)
+# Visualization: Power BI (dashboard.pbix)
+# ---------------------------------------
+
+# === Python GUI Framework ===
+PyQt5==5.15.11
+
+# === Database Connection & ORM ===
+psycopg2-binary==2.9.9
+
+# === Data Manipulation & Utilities ===
+pandas==2.2.3
+numpy==2.1.2
+
+# === Date & Time Handling ===
+python-dateutil==2.9.0.post0
+
+# === Excel / CSV / Export Support ===
+openpyxl==3.1.5
+XlsxWriter==3.2.0
+
+# === Visualization & Reporting (Optional) ===
+matplotlib==3.9.2
+
+# === File Export & Report Generation ===
+reportlab==4.2.5
+
+# === System & Environment ===
+pyinstaller==6.3.0
+requests==2.32.3
+
+# === Logging, Scheduling, and Utilities ===
+schedule==1.2.1
+colorama==0.4.6
+
+# === Optional Power BI / Data Analysis Support ===
+pyarrow==18.0.0     # for Parquet export compatibility
+sqlalchemy==2.0.36  # optional ORM support
+
+# === Misc / Helper Libraries ===
+tqdm==4.67.1
